@@ -12,7 +12,7 @@ def send_logs_sync(channels: int | list[int], text: str, level: str = 'INFO') ->
     url = f'https://api.telegram.org/bot{tg["token"]}/sendMessage'
     try:
         if isinstance(channels, int):
-            logger.info(f'Sending logs to channel: {channels}')
+            logger.info(f'Sending logs to the channel: {channels}')
             response = requests.post(
                 url,
                 json={'chat_id': channels, 'text': f'{prefix} {text}'},
@@ -22,7 +22,7 @@ def send_logs_sync(channels: int | list[int], text: str, level: str = 'INFO') ->
             logger.info(f'Logs send successfully. Status code: {response.status_code}')
         elif isinstance(channels, list):
             for chanel in channels:
-                logger.info(f'Sending logs to channel: {channels}')
+                logger.info(f'Sending logs to the channel: {channels}')
                 response = requests.post(
                     url,
                     json={'chat_id': chanel, 'text': f'{prefix} {text}'},
