@@ -23,47 +23,30 @@ def load_object_to_s3(load_type: str, dataframe: pd.DataFrame,
             client.make_bucket(bucket_name)
             logger.info(f'Bucket {bucket_name} created successfully.')
 
-
         object_name = f'{layer}/{source}/{dt}.{load_type.lower()}'
+
         if load_type.lower() == 'json':
-            json_data = dataframe.to_json(orient='records', force_ascii=False)
-            json_bytes = json_data.encode('utf-8')
-
-            logger.info(f'Object {object_name} starting to upload to {bucket_name}.')
-            client.put_object(
-                bucket_name,
-                object_name,
-                io.BytesIO(json_bytes),
-                length=len(json_bytes),
-                content_type='application/json'
-            )
-            logger.info(f'Object {dt}.{load_type.lower()} uploaded successfully. Path: {bucket_name}/{object_name}.')
+            data = dataframe.to_json(orient='records', force_ascii=False).encode("utf-8")
+            content_type = 'application/json'
         elif load_type.lower() == 'csv':
-            csv_bytes = dataframe.to_csv(index=False).encode("utf-8")
-
-            logger.info(f'Object {object_name} starting to upload to {bucket_name}.')
-            client.put_object(
-                bucket_name,
-                object_name,
-                io.BytesIO(csv_bytes),
-                length=len(csv_bytes),
-                content_type="text/csv"
-            )
-            logger.info(f'Object {dt}.{load_type.lower()} uploaded successfully. Path: {bucket_name}/{object_name}.')
+            data = dataframe.to_csv(index=False).encode("utf-8")
+            content_type = 'text/csv'
         elif load_type.lower() == 'parquet':
-            parquet_data = dataframe.to_parquet(engine="pyarrow")
-
-            logger.info(f'Object {object_name} starting to upload to {bucket_name}.')
-            client.put_object(
-                bucket_name,
-                object_name,
-                io.BytesIO(parquet_data),
-                length=len(parquet_data),
-                content_type='application/parquet'
-            )
-            logger.info(f'Object {dt}.{load_type.lower()} uploaded successfully. Path: {bucket_name}/{object_name}.')
+            data = dataframe.to_parquet(engine="pyarrow")
+            content_type = 'application/parquet'
         else:
             raise ValueError(f'load_type {load_type} is not supported. Supported types: json, csv and parquet')
+
+        if data is not None:
+            logger.info(f'Object {object_name} starting to upload to {bucket_name}.')
+            client.put_object(
+                bucket_name,
+                object_name,
+                io.BytesIO(data),
+                length=len(data),
+                content_type= content_type
+            )
+            logger.info(f'Object {dt}.{load_type.lower()} uploaded successfully. Path: {bucket_name}/{object_name}.')
 
     except S3Error as e:
         logger.warning(f'S3 error while uploading data to Minio: {e!r}')
