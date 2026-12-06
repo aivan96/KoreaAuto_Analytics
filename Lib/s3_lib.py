@@ -8,16 +8,22 @@ from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
-def load_object_to_s3(load_type: str, dataframe: pd.DataFrame,
-                      bucket_name: str, layer: str, source: str):
-    try:
-        dt = datetime.now().strftime('%Y%m%d%H%M%S')
-        client = Minio(endpoint=conf_minio['endpoint'],
+_minio_client = None
+def get_minio_client() -> Minio:
+    global _minio_client
+    if _minio_client is None:
+        _minio_client = Minio(endpoint=conf_minio['endpoint'],
                        access_key=conf_minio['access_key'],
                        secret_key=conf_minio['secret_key'],
                        secure=conf_minio['secure'],
                        region=conf_minio['region'])
+    return _minio_client
 
+def load_object_to_s3(load_type: str, dataframe: pd.DataFrame,
+                      bucket_name: str, layer: str, source: str):
+    dt = datetime.now().strftime('%Y%m%d%H%M%S')
+    client = get_minio_client()
+    try:
         if not client.bucket_exists(bucket_name):
             logger.info(f'Bucket {bucket_name} does not exist. Creating it.')
             client.make_bucket(bucket_name)
@@ -44,7 +50,7 @@ def load_object_to_s3(load_type: str, dataframe: pd.DataFrame,
                 object_name,
                 io.BytesIO(data),
                 length=len(data),
-                content_type= content_type
+                content_type=content_type
             )
             logger.info(f'Object {dt}.{load_type.lower()} uploaded successfully. Path: {bucket_name}/{object_name}.')
 
