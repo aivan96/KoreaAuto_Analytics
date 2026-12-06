@@ -3,14 +3,14 @@ import pandas as pd
 import logging
 from minio import Minio
 from minio.error import S3Error
-from Config.config import log_conf, conf_minio
+from Config.config import conf_minio
 from datetime import datetime
 
+logger = logging.getLogger(__name__)
+
 def load_object_to_s3(load_type: str, dataframe: pd.DataFrame,
-                      bucket_name: str, log_name: str, layer: str, source: str):
+                      bucket_name: str, layer: str, source: str):
     try:
-        logging.basicConfig(**log_conf)
-        logger = logging.getLogger(log_name)
         dt = datetime.now().strftime('%Y%m%d%H%M%S')
         client = Minio(endpoint=conf_minio['endpoint'],
                        access_key=conf_minio['access_key'],
@@ -51,6 +51,6 @@ def load_object_to_s3(load_type: str, dataframe: pd.DataFrame,
     except S3Error as e:
         logger.warning(f'S3 error while uploading data to Minio: {e!r}')
         raise
-    except Exception as e:
-        logger.exception(f'Exception while uploading data to Minio: {e}')
+    except Exception:
+        logger.exception('Exception while uploading data to Minio')
         raise
