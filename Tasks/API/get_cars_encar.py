@@ -3,15 +3,15 @@ from TG.tg_lib import send_logs_sync as send_tg
 from datetime import datetime
 import pandas as pd
 from xapikorea import XAPIKorea
-from Config.config import api_keys, tg, log_conf
+from Config.config import api_keys, tg
+from Config.log_setup import setup_logging
 from Lib.s3_lib import load_object_to_s3
 
 dt = datetime.now().strftime('%Y%m%d%H%M%S')
 
-logging.basicConfig(**log_conf)
-logger = logging.getLogger('encar_cars_api')
-df = None
+logger = logging.getLogger(__name__)
 
+setup_logging()
 try:
     with XAPIKorea(api_keys['xapikorea']) as client:
         account = client.me()
@@ -38,4 +38,4 @@ except Exception as e:
     send_tg(tg['chat_id'], f'Pipeline failed with error: {e}', 'EXCEPTION')
     raise
 
-load_object_to_s3('json', df, 'koreaauto', 'encar_cars_api', 'raw', 'encar')
+load_object_to_s3('json', df, 'koreaauto', 'raw', 'encar')

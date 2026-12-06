@@ -1,13 +1,12 @@
 import requests
 import logging
 from aiogram import Bot
-from Config.config import tg, log_conf
+from Config.config import tg
 
 _bot: Bot | None = None
-logging.basicConfig(**log_conf)
+logger = logging.getLogger(__name__)
 
 def send_logs_sync(channels: int | list[int], text: str, level: str = 'INFO') -> None:
-    logger = logging.getLogger('send_logs_sync')
     prefix = {'INFO': 'ℹ️', 'WARN': '⚠️', 'ERROR': '❌', 'EXCEPTION': '🛑'}.get(level, '•')
     url = f'https://api.telegram.org/bot{tg["token"]}/sendMessage'
     try:
