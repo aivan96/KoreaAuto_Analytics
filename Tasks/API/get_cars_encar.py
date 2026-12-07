@@ -6,6 +6,7 @@ from Config.config import api_keys, tg
 from Config.log_setup import setup_logging
 from Lib.s3_lib import load_object_to_s3
 from Lib.lib import clean_string, clean_int, clean_float, validate_car
+from dataclasses import asdict
 
 REQUIRED_FIELDS = {
         'id',
@@ -46,7 +47,8 @@ def extract_cars(limit: int = 5) -> list[dict]:
                 return []
 
             logger.info(f'Data successfully extracted. Length: {len(cars)}')
-            return cars
+            return [asdict(car) for car in cars]
+
 
     except Exception:
         logger.error('Connection failed')
@@ -136,6 +138,7 @@ def main():
 
     try:
         data = extract_cars()
+        print(data)
         normalized_data = normalize_schema(data)
         missing_optional = validate_schema(normalized_data)
         valid_cars, quarantined_cars = transform_cars(normalized_data)
@@ -153,7 +156,7 @@ def main():
 
         logger.info("ETL pipeline finished")
     except Exception:
-        logger.exception('ETL pipeline failed')
+        logger.exception(f'ETL pipeline {__name__} failed')
         send_tg(tg['chat_id'], 'ETL pipeline failed', 'ERROR')
         raise
 
