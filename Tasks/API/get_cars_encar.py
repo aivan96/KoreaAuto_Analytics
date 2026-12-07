@@ -156,7 +156,7 @@ def main():
 
         logger.info("ETL pipeline finished")
     except Exception:
-        logger.exception(f'ETL pipeline {__name__} failed')
+        logger.exception('ETL pipeline get_cars_encar.py failed')
         send_tg(tg['chat_id'], 'ETL pipeline failed', 'ERROR')
         raise
 
